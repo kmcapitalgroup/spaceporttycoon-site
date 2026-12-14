@@ -1,0 +1,26 @@
+{
+  "name": "spaceport-tycoon-site",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Official website of Spaceport Tycoon (Vue 3 + Vite, static, pre-rendered).",
+  "type": "module",
+  "scripts": {
+    "sync": "node scripts/sync-legal.mjs",
+    "predev": "npm run sync",
+    "dev": "vite",
+    "prebuild": "npm run sync",
+    "build": "vite build && vite build --ssr src/entry-server.js --outDir dist-ssr && node scripts/postbuild.mjs",
+    "preview": "vite preview",
+    "media": "bash scripts/media.sh"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "vue": "^3.5.43",
+    "vue-router": "^5.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.9",
+    "marked": "^18.0.14",
+    "vite": "^8.3.2"
+  }
+}
