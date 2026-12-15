@@ -2,11 +2,12 @@
 /** FAQ list (details / summary: keyboard and screen-reader friendly, works without JS). */
 defineProps({
   items: { type: Array, required: true },
+  dark: { type: Boolean, default: false },
 })
 </script>
 
 <template>
-  <div class="faq">
+  <div class="faq" :class="{ 'faq--dark': dark }">
     <details v-for="(it, i) in items" :key="i" class="faq__item">
       <summary>{{ it.q }}</summary>
       <p>{{ it.a }}</p>
@@ -58,5 +59,18 @@ summary::after {
   padding: 0 20px 20px;
   max-width: 46rem;
   color: #2b4058;
+}
+.faq--dark .faq__item {
+  background: rgba(10, 22, 44, 0.75);
+  box-shadow: 0 0 0 1px rgba(86, 214, 255, 0.14) inset;
+}
+.faq--dark summary {
+  color: #fff;
+}
+.faq--dark summary::after {
+  border-color: var(--cyan);
+}
+.faq--dark .faq__item p {
+  color: #c4d6ea;
 }
 </style>

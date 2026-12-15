@@ -22,5 +22,5 @@ export default defineConfig({
   },
   server: { port: 5190, strictPort: true },
   preview: { port: 5191, strictPort: true },
-  build: { target: 'es2020', cssCodeSplit: true, assetsInlineLimit: 2048 },
+  build: { target: 'es2020', cssCodeSplit: true, assetsInlineLimit: 2048, chunkSizeWarningLimit: 700 },
 })

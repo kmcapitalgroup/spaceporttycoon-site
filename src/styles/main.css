@@ -224,3 +224,24 @@ a:hover {
     scroll-behavior: auto !important;
   }
 }
+
+/* Section eyebrow: "Chapitre 01" with an orange dash. */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  font: 700 0.78rem var(--font-display);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+.eyebrow::before {
+  content: '';
+  width: 30px;
+  height: 2px;
+  background: var(--orange);
+}
+.eyebrow--red {
+  color: #ff8a7a;
+}

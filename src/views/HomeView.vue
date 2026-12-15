@@ -2,173 +2,146 @@
 import { ref, computed } from 'vue'
 import { asset } from '../config.js'
 import { useI18n } from '../i18n/index.js'
-import { useReveal } from '../composables/motion.js'
+import { useReveal, useTilt, useCountUp } from '../composables/motion.js'
 import StoreBadges from '../components/StoreBadges.vue'
 import FaqSection from '../components/FaqSection.vue'
 import Shot from '../components/Shot.vue'
+import HeroLaunch from '../components/HeroLaunch.vue'
+import ControlRoom from '../components/ControlRoom.vue'
+import RangeSafety from '../components/RangeSafety.vue'
+import Hangar3D from '../components/Hangar3D.vue'
+import Propellants from '../components/Propellants.vue'
+import Roadmap from '../components/Roadmap.vue'
 
-const { t, locale, pathFor } = useI18n()
+const { t, pathFor } = useI18n()
 const root = ref(null)
 useReveal(root)
-/** Step of the launch sequence highlighted, as in the liftoff screenshot. */
-const CURRENT_STEP = 2
-/** Headlines repeated so one list is always wider than the screen (seamless loop). */
+useTilt(root)
+useCountUp(root)
+
 /** "free-to-play" kept on one line in the heading. */
 const fairTitle = computed(() => {
   const [a, b = ''] = String(t('fair.title')).split('free-to-play')
   return [a, b]
 })
+/** Headlines repeated so one list is always wider than the screen (seamless loop). */
 const news = computed(() => [...t('rivals.ticker'), ...t('rivals.ticker')])
+const gallery = [
+  { id: 'frontier', alt: 'missions.frontierAlt', cap: 'missions.frontierCaption' },
+  { id: 'colony', alt: 'missions.colonyAlt', cap: 'missions.colonyCaption' },
+  { id: 'crossing', alt: 'crossing.alt', cap: 'crossing.title' },
+  { id: 'fleet', alt: 'crossing.fleetAlt', cap: 'crossing.fleetText' },
+  { id: 'research', alt: 'research.alt', cap: 'research.title' },
+  { id: 'engines', alt: 'engines.alt', cap: 'engines.title' },
+]
 </script>
 
 <template>
   <div ref="root" class="home">
-    <!-- Hero: the App Store key art of the base, the title in a HUD panel like the game's windows. -->
-    <section class="hero on-dark" aria-labelledby="hero-title">
-      <picture class="hero__art">
-        <source media="(max-width: 699px)" type="image/avif" :srcset="asset('/media/hero/base-square-900.avif')" />
-        <source media="(max-width: 699px)" type="image/webp" :srcset="asset('/media/hero/base-square-900.webp')" />
-        <source type="image/avif" :srcset="`${asset('/media/hero/base-960.avif')} 960w, ${asset('/media/hero/base-1600.avif')} 1600w, ${asset('/media/hero/base-2400.avif')} 2400w`" sizes="100vw" />
-        <img
-          :src="asset('/media/hero/base-1600.webp')"
-          :srcset="`${asset('/media/hero/base-960.webp')} 960w, ${asset('/media/hero/base-1600.webp')} 1600w, ${asset('/media/hero/base-2400.webp')} 2400w`"
-          sizes="100vw"
-          :alt="t('hero.artAlt')"
-          width="2400"
-          height="1350"
-          fetchpriority="high"
-          decoding="async"
-        />
-      </picture>
-      <div class="wrap hero__inner">
-        <div class="hud hero__panel">
-          <h1 id="hero-title">{{ t('hero.title') }}</h1>
-          <p class="hero__tagline">{{ t('hero.tagline') }}</p>
-          <p class="hero__lead">{{ t('hero.lead') }}</p>
-          <StoreBadges />
-          <p class="hero__meta">{{ t('hero.platforms') }}</p>
-          <p class="hero__play"><a href="#bande-annonce">{{ t('hero.trailer') }}</a></p>
-        </div>
-      </div>
+    <HeroLaunch />
+
+    <!-- Key numbers -->
+    <section class="stats" :aria-label="t('home.kicker')">
+      <ul class="wrap stats__list">
+        <li v-for="s in t('home.stats')" :key="s.label" data-reveal>
+          <strong><span :data-count="s.n">{{ s.n }}</span><template v-if="s.plus">+</template></strong>
+          <span>{{ s.label }}</span>
+        </li>
+      </ul>
     </section>
 
-    <!-- Trailer: the App Store preview video, with sound, loaded only on demand. -->
-    <section id="bande-annonce" class="trailer on-dark" aria-labelledby="trailer-title">
-      <div class="wrap trailer__grid">
-        <div class="trailer__text" data-reveal>
-          <h2 id="trailer-title">{{ t('trailer.title') }}</h2>
-          <p>{{ t('trailer.lead') }}</p>
-          <p><a :href="asset(`/media/video/trailer-${locale}.mp4`)" download>{{ t('trailer.download') }}</a></p>
-        </div>
-        <div class="trailer__frame hud" data-reveal>
-          <video
-            :key="locale"
-            controls
-            playsinline
-            preload="none"
-            width="1280"
-            height="960"
-            :poster="asset(`/media/video/trailer-${locale}-poster.webp`)"
-            :aria-label="t('trailer.label')"
-          >
-            <source :src="asset(`/media/video/trailer-${locale}.webm`)" type="video/webm" />
-            <source :src="asset(`/media/video/trailer-${locale}.mp4`)" type="video/mp4" />
-            {{ t('trailer.fallback') }}
-          </video>
-        </div>
+    <!-- 01 · The base -->
+    <section id="base" class="sec base on-dark" aria-labelledby="base-title">
+      <div class="base__bg" aria-hidden="true">
+        <picture>
+          <source type="image/avif" :srcset="`${asset('/media/hero/base-1600.avif')} 1600w, ${asset('/media/hero/base-2400.avif')} 2400w`" sizes="100vw" />
+          <img :src="asset('/media/hero/base-1600.webp')" alt="" width="2400" height="1350" loading="lazy" decoding="async" />
+        </picture>
       </div>
-    </section>
-
-    <!-- The base -->
-    <section id="base" class="feat feat--sky" aria-labelledby="base-title">
-      <div class="wrap feat__grid">
-        <div class="feat__text" data-reveal>
-          <h2 id="base-title">{{ t('base.title') }}</h2>
-          <p>{{ t('base.text') }}</p>
+      <div class="wrap base__grid">
+        <div class="base__text" data-reveal>
+          <p class="eyebrow">{{ t('home.ch') }} 01</p>
+          <h2 id="base-title">{{ t('home.base.title') }}</h2>
+          <p class="sec__lead">{{ t('home.base.text') }}</p>
+          <ul class="chips">
+            <li v-for="c in t('home.base.chips')" :key="c">{{ c }}</li>
+          </ul>
         </div>
-        <figure class="feat__media frame" data-reveal>
+        <figure class="device" data-reveal data-tilt>
           <Shot id="spaceport" :alt="t('base.alt')" sizes="(min-width: 1000px) 720px, 92vw" />
+          <span class="device__glare" aria-hidden="true"></span>
         </figure>
       </div>
     </section>
 
-    <!-- Launches: mission control -->
-    <section id="lancement" class="launch on-dark" aria-labelledby="launch-title">
+    <!-- 02 · Mission control -->
+    <section id="lancement" class="sec control on-dark" aria-labelledby="control-title">
+      <div class="control__bg" aria-hidden="true">
+        <Shot id="launch" alt="" sizes="100vw" />
+      </div>
       <div class="wrap">
-        <div class="launch__head" data-reveal>
-          <h2 id="launch-title">{{ t('launch.title') }}</h2>
-          <p>{{ t('launch.text') }}</p>
+        <div class="control__head" data-reveal>
+          <p class="eyebrow">{{ t('home.ch') }} 02</p>
+          <h2 id="control-title">{{ t('home.control.title') }}</h2>
+          <p class="sec__lead">{{ t('home.control.text') }}</p>
         </div>
-        <ol class="steps" :aria-label="t('launch.stepsLabel')" data-reveal>
-          <li v-for="(s, i) in t('launch.steps')" :key="s" :class="{ 'is-done': i < CURRENT_STEP, 'is-now': i === CURRENT_STEP }">
-            <span class="steps__n" aria-hidden="true">{{ i + 1 }}</span>{{ s }}
-          </li>
-        </ol>
-        <div class="launch__grid">
-          <figure class="frame frame--dark launch__shot" data-reveal>
-            <Shot id="launch" :alt="t('launch.alt')" sizes="(min-width: 1000px) 780px, 92vw" />
-          </figure>
-          <div class="hud launch__fail" data-reveal>
-            <h3>{{ t('launch.failTitle') }}</h3>
-            <p>{{ t('launch.failText') }}</p>
+        <div class="control__grid">
+          <div data-reveal>
+            <p class="tryme">{{ t('home.control.try') }} ↓</p>
+            <ControlRoom />
+          </div>
+          <div class="control__side" data-reveal>
+            <p class="eyebrow eyebrow--red">{{ t('home.rso.title') }}</p>
+            <p class="control__rsolead">{{ t('home.rso.lead') }}</p>
+            <RangeSafety />
+            <div class="fail">
+              <h3>{{ t('home.fail.title') }}</h3>
+              <p>{{ t('home.fail.text') }}</p>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Engines and research -->
-    <section id="recherche" class="duo" aria-labelledby="engines-title">
-      <div class="wrap duo__grid">
-        <article class="duo__item" data-reveal>
-          <figure class="frame"><Shot id="engines" :alt="t('engines.alt')" sizes="(min-width: 1000px) 560px, 92vw" /></figure>
-          <h2 id="engines-title">{{ t('engines.title') }}</h2>
-          <p>{{ t('engines.text') }}</p>
-          <p class="duo__winds">{{ t('engines.winds') }}</p>
-        </article>
-        <article class="duo__item duo__item--low" data-reveal>
-          <figure class="frame"><Shot id="research" :alt="t('research.alt')" sizes="(min-width: 1000px) 560px, 92vw" /></figure>
-          <h2>{{ t('research.title') }}</h2>
-          <p>{{ t('research.text') }}</p>
-        </article>
-      </div>
-    </section>
-
-    <!-- Missions: Moon, Mars and beyond -->
-    <section id="missions" class="space on-dark" aria-labelledby="missions-title">
+    <!-- 03 · Hangar and propulsion -->
+    <section id="hangar" class="sec hangar-sec on-dark" aria-labelledby="hangar-title">
       <div class="wrap">
-        <div class="space__head" data-reveal>
-          <h2 id="missions-title">{{ t('missions.title') }}</h2>
-          <p>{{ t('missions.text') }}</p>
+        <div class="sec__head" data-reveal>
+          <p class="eyebrow">{{ t('home.ch') }} 03</p>
+          <h2 id="hangar-title">{{ t('home.hangar.title') }}</h2>
+          <p class="sec__lead">{{ t('home.hangar.text') }}</p>
         </div>
-        <ol class="route" :aria-label="t('missions.stopsLabel')" data-reveal>
-          <li v-for="s in t('missions.stops')" :key="s"><span>{{ s }}</span></li>
-        </ol>
-        <div class="space__grid">
-          <figure class="frame frame--dark" data-reveal>
-            <Shot id="frontier" :alt="t('missions.frontierAlt')" sizes="(min-width: 1000px) 580px, 92vw" />
-            <figcaption>{{ t('missions.frontierCaption') }}</figcaption>
-          </figure>
-          <figure class="frame frame--dark space__low" data-reveal>
-            <Shot id="colony" :alt="t('missions.colonyAlt')" sizes="(min-width: 1000px) 580px, 92vw" />
-            <figcaption>{{ t('missions.colonyCaption') }}</figcaption>
-          </figure>
+        <Hangar3D />
+
+        <div class="sec__head prop-head" data-reveal>
+          <h2>{{ t('home.prop.title') }}</h2>
+          <p class="sec__lead">{{ t('home.prop.text') }}</p>
         </div>
+        <Propellants />
+        <p class="stand" data-reveal><span aria-hidden="true">⚙</span> {{ t('home.prop.stand') }}</p>
       </div>
     </section>
 
-    <!-- The Great Crossing and the fleet -->
-    <section id="traversee" class="feat feat--sky" aria-labelledby="crossing-title">
-      <div class="wrap feat__grid feat__grid--flip">
-        <div class="feat__text" data-reveal>
-          <h2 id="crossing-title">{{ t('crossing.title') }}</h2>
-          <p>{{ t('crossing.text') }}</p>
-          <p>{{ t('crossing.fleetText') }}</p>
-        </div>
-        <div class="feat__media stack" data-reveal>
-          <figure class="frame"><Shot id="crossing" :alt="t('crossing.alt')" sizes="(min-width: 1000px) 620px, 92vw" /></figure>
-          <figure class="frame stack__back"><Shot id="fleet" :alt="t('crossing.fleetAlt')" sizes="(min-width: 1000px) 360px, 60vw" /></figure>
+    <!-- 04 · Roadmap to the stars -->
+    <Roadmap />
+
+    <!-- Screenshots -->
+    <section class="sec gallery on-dark" aria-labelledby="shots-title">
+      <div class="wrap">
+        <div class="sec__head" data-reveal>
+          <h2 id="shots-title">{{ t('home.shots.title') }}</h2>
+          <p class="sec__lead">{{ t('home.shots.text') }}</p>
         </div>
       </div>
+      <ul class="gallery__row">
+        <li v-for="g in gallery" :key="g.id" data-reveal>
+          <figure class="device device--sm" data-tilt>
+            <Shot :id="g.id" :alt="t(g.alt)" sizes="(min-width: 1000px) 560px, 84vw" />
+            <span class="device__glare" aria-hidden="true"></span>
+          </figure>
+          <p class="gallery__cap">{{ t(g.cap) }}</p>
+        </li>
+      </ul>
     </section>
 
     <!-- Rivals and the news channel -->
@@ -186,13 +159,13 @@ const news = computed(() => [...t('rivals.ticker'), ...t('rivals.ticker')])
       </div>
       <div class="wrap rivals__body" data-reveal>
         <h2 id="rivals-title">{{ t('rivals.title') }}</h2>
-        <p>{{ t('rivals.text') }}</p>
+        <p class="sec__lead">{{ t('rivals.text') }}</p>
         <p class="rivals__note">{{ t('rivals.note') }}</p>
       </div>
     </section>
 
     <!-- NOVI and honest free-to-play -->
-    <section id="free-to-play" class="fair" aria-labelledby="fair-title">
+    <section id="free-to-play" class="sec fair on-dark" aria-labelledby="fair-title">
       <div class="wrap fair__grid">
         <div data-reveal>
           <h2 id="fair-title">{{ fairTitle[0] }}<span class="nowrap">free-to-play</span>{{ fairTitle[1] }}</h2>
@@ -200,7 +173,8 @@ const news = computed(() => [...t('rivals.ticker'), ...t('rivals.ticker')])
             <li v-for="it in t('fair.items')" :key="it">{{ it }}</li>
           </ul>
         </div>
-        <div class="hud fair__novi" data-reveal>
+        <div class="novi" data-reveal>
+          <div class="novi__face" aria-hidden="true"><i></i><i></i></div>
           <h3>{{ t('novi.title') }}</h3>
           <p>{{ t('novi.text') }}</p>
         </div>
@@ -208,18 +182,19 @@ const news = computed(() => [...t('rivals.ticker'), ...t('rivals.ticker')])
     </section>
 
     <!-- FAQ -->
-    <section id="faq" class="faqs" aria-labelledby="faq-title">
+    <section id="faq" class="sec faqs on-dark" aria-labelledby="faq-title">
       <div class="wrap">
-        <h2 id="faq-title">{{ t('faq.title') }}</h2>
-        <FaqSection :items="t('faq.items')" />
+        <h2 id="faq-title" data-reveal>{{ t('faq.title') }}</h2>
+        <FaqSection :items="t('faq.items')" dark />
         <p class="faqs__more"><RouterLink :to="pathFor('support')">{{ t('faq.more') }}</RouterLink></p>
       </div>
     </section>
 
     <!-- Download -->
     <section id="telecharger" class="final on-dark" aria-labelledby="final-title">
-      <div class="wrap final__in">
-        <img class="final__icon" :src="asset('/media/icon-160.webp')" alt="" width="96" height="96" loading="lazy" />
+      <div class="final__glow" aria-hidden="true"></div>
+      <div class="wrap final__in" data-reveal>
+        <img class="final__icon" :src="asset('/media/icon-160.webp')" alt="" width="112" height="112" loading="lazy" />
         <h2 id="final-title">{{ t('final.title') }}</h2>
         <p>{{ t('final.text') }}</p>
         <StoreBadges center />
@@ -229,442 +204,243 @@ const news = computed(() => [...t('rivals.ticker'), ...t('rivals.ticker')])
 </template>
 
 <style scoped>
-/* ── Hero ── */
-.hero {
+.home {
+  background: #050b1d;
+  color: #dcecfb;
+}
+.sec {
   position: relative;
-  min-height: 100svh;
-  display: flex;
-  align-items: flex-end;
-  overflow: hidden;
-  background: var(--ink);
+  padding: clamp(80px, 11vw, 150px) 0;
+}
+.sec h2 {
   color: #fff;
 }
-.hero__art {
+.sec__head {
+  max-width: 46rem;
+  margin-bottom: clamp(28px, 4vw, 48px);
+}
+.sec__lead {
+  margin-top: 16px;
+  font-size: var(--fs-md);
+  color: #c4d6ea;
+  max-width: 42rem;
+}
+.nowrap {
+  white-space: nowrap;
+}
+
+/* Stats */
+.stats {
+  position: relative;
+  z-index: 2;
+  margin-top: -1px;
+  border-block: 1px solid rgba(86, 214, 255, 0.18);
+  background: linear-gradient(180deg, #050b1d, #07112a);
+}
+.stats__list {
+  list-style: none;
+  margin: 0 auto;
+  padding: 30px 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+}
+@media (min-width: 800px) {
+  .stats__list {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+.stats li {
+  display: grid;
+  gap: 4px;
+  padding-left: 16px;
+  border-left: 2px solid rgba(255, 122, 26, 0.7);
+}
+.stats strong {
+  font: 900 clamp(2rem, 1.4rem + 2vw, 3.2rem) / 1 var(--font-display);
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.stats li > span {
+  font-size: 0.92rem;
+  color: #9fb7d0;
+}
+
+/* Base */
+.base {
+  overflow: hidden;
+}
+.base__bg {
   position: absolute;
   inset: 0;
+  opacity: 0.22;
+  mask-image: linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent);
 }
-.hero__art img {
+.base__bg img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 20% 45%;
-  animation: settle 2.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  filter: blur(2px) saturate(0.8);
 }
-.hero::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(8, 26, 46, 0.35) 0%, rgba(8, 26, 46, 0) 22%, rgba(8, 26, 46, 0) 50%, rgba(8, 26, 46, 0.55) 100%);
-  pointer-events: none;
-}
-.hero__inner {
+.base__grid {
   position: relative;
-  z-index: 1;
-  display: flex;
-  justify-content: flex-end;
-  padding: calc(var(--header-h) + 32px) 0 clamp(24px, 6vh, 64px);
-}
-.hero__panel {
-  --cut: 26px;
-  max-width: 36rem;
-  padding: clamp(22px, 3vw, 40px);
-  animation: dock 1s 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-.hero h1 {
-  font-size: clamp(2.3rem, 1rem + 4.6vw, 4.6rem);
-  line-height: 0.98;
-  color: #fff;
-}
-.hero__tagline {
-  margin-top: 12px;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(1rem, 0.8rem + 0.8vw, 1.35rem);
-  color: var(--amber);
-}
-.hero__lead {
-  margin: 16px 0 24px;
-  font-size: var(--fs-md);
-  color: #dcecfb;
-  max-width: 34rem;
-}
-.hero__meta {
-  margin-top: 18px;
-  font-size: 0.92rem;
-  color: #b9d3ea;
-}
-.hero__play {
-  margin-top: 8px;
-}
-.hero__play a {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  color: var(--cyan);
-  font-weight: 700;
-}
-.hero__play a::before {
-  content: '';
-  width: 0;
-  height: 0;
-  border-left: 12px solid currentColor;
-  border-block: 8px solid transparent;
-}
-@keyframes settle {
-  from {
-    transform: scale(1.08);
-  }
-  to {
-    transform: none;
-  }
-}
-@keyframes dock {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@media (max-width: 699px) {
-  .hero {
-    display: block;
-    min-height: 0;
-  }
-  .hero__art {
-    position: relative;
-    aspect-ratio: 1;
-  }
-  .hero::after {
-    display: none;
-  }
-  .hero__inner {
-    display: block;
-    padding: 0 0 28px;
-    margin-top: -64px;
-  }
-}
-
-/* ── Shared frames ── */
-.frame {
-  margin: 0;
-  position: relative;
-  background: var(--ink);
-  padding: 6px;
-  clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px);
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-.frame figcaption {
-  padding: 10px 8px 6px;
-  font-size: 0.9rem;
-  color: #b9d3ea;
-}
-section h2 + p {
-  margin-top: 18px;
-}
-
-/* ── Trailer ── */
-.trailer {
-  background: var(--ink);
-  color: #dcecfb;
-  padding: clamp(64px, 9vw, 120px) 0;
-}
-.trailer h2 {
-  color: #fff;
-  font-size: clamp(1.8rem, 1.2rem + 2vw, 2.6rem);
-}
-.trailer a {
-  color: var(--cyan);
-  font-weight: 600;
-}
-.trailer__grid {
   display: grid;
-  gap: 32px;
+  gap: clamp(32px, 5vw, 72px);
   align-items: center;
-}
-.trailer__text p + p {
-  margin-top: 14px;
-}
-.trailer__frame {
-  padding: 8px;
-  background: var(--deep);
-}
-.trailer__frame video {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  background: #000;
 }
 @media (min-width: 960px) {
-  .trailer__grid {
-    grid-template-columns: 0.8fr 1.4fr;
-    gap: 56px;
+  .base__grid {
+    grid-template-columns: 0.85fr 1.15fr;
   }
 }
-
-/* ── Feature (light) ── */
-.feat {
-  padding: clamp(72px, 10vw, 140px) 0;
-}
-.feat--sky {
-  background: linear-gradient(180deg, var(--sky) 0%, #eef6fe 100%);
-}
-.feat__grid {
-  display: grid;
-  gap: 36px;
-  align-items: center;
-}
-.feat__text {
-  max-width: 34rem;
-}
-.feat__text p {
-  font-size: var(--fs-md);
-  color: #2b4058;
-}
-.feat__text p + p {
-  margin-top: 14px;
-}
-@media (min-width: 960px) {
-  .feat__grid {
-    grid-template-columns: 0.85fr 1.25fr;
-    gap: 64px;
-  }
-  .feat__grid--flip .feat__text {
-    order: 2;
-  }
-  .feat__media {
-    margin-right: calc(-1 * max(20px, (100vw - var(--wrap)) / 2) + 24px);
-  }
-  .feat__grid--flip .feat__media {
-    margin-right: 0;
-    margin-left: calc(-1 * max(20px, (100vw - var(--wrap)) / 2) + 24px);
-  }
-}
-
-/* ── Launch (mission control) ── */
-.launch {
-  background:
-    radial-gradient(70% 60% at 80% 0%, rgba(86, 214, 255, 0.16), transparent 70%),
-    var(--deep);
-  color: #dcecfb;
-  padding: clamp(72px, 10vw, 140px) 0;
-}
-.launch h2 {
-  color: #fff;
-}
-.launch__head {
-  max-width: 46rem;
-}
-.launch__head p {
-  font-size: var(--fs-md);
-}
-.steps {
+.chips {
   list-style: none;
-  margin: 40px 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-  counter-reset: none;
-}
-.steps li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  background: rgba(22, 58, 95, 0.7);
-  box-shadow: inset 0 0 0 1px rgba(86, 214, 255, 0.25);
-  font-weight: 600;
-  font-size: 0.95rem;
-  color: #9fb5ca;
-}
-.steps__n {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  flex: none;
-  border: 1px solid currentColor;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 0.8rem;
-}
-.steps .is-done {
-  color: #fff;
-}
-.steps .is-done .steps__n {
-  background: #2fbf71;
-  border-color: #2fbf71;
-  color: var(--deep);
-}
-.steps .is-now {
-  color: var(--deep);
-  background: var(--amber);
-  box-shadow: none;
-}
-@media (min-width: 760px) {
-  .steps {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-@media (min-width: 1100px) {
-  .steps {
-    grid-template-columns: repeat(6, 1fr);
-  }
-}
-.launch__grid {
-  display: grid;
-  gap: 24px;
-  align-items: end;
-}
-.launch__fail {
-  padding: 28px;
-}
-.launch__fail h3 {
-  color: var(--amber);
-  margin-bottom: 12px;
-}
-@media (min-width: 960px) {
-  .launch__grid {
-    grid-template-columns: 1.6fr 0.9fr;
-  }
-  .launch__fail {
-    margin-left: -80px;
-    margin-bottom: 40px;
-    position: relative;
-    z-index: 1;
-  }
-}
-
-/* ── Engines + research ── */
-.duo {
-  background: var(--concrete);
-  padding: clamp(72px, 10vw, 140px) 0;
-}
-.duo__grid {
-  display: grid;
-  gap: 56px;
-}
-.duo__item h2 {
-  margin-top: 28px;
-  font-size: var(--fs-lg);
-}
-.duo__item p {
-  margin-top: 12px;
-  max-width: 34rem;
-  color: #2b4058;
-}
-.duo__winds {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 0.95rem;
-  color: var(--orange-dark) !important;
-}
-@media (min-width: 900px) {
-  .duo__grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 48px;
-  }
-  .duo__item--low {
-    margin-top: 120px;
-  }
-}
-
-/* ── Space (missions) ── */
-.space {
-  background:
-    radial-gradient(1px 1px at 12% 18%, #fff 50%, transparent 51%),
-    radial-gradient(1px 1px at 72% 12%, #fff 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 40% 30%, #cfe6fb 50%, transparent 51%),
-    radial-gradient(1px 1px at 88% 44%, #fff 50%, transparent 51%),
-    radial-gradient(1px 1px at 24% 62%, #fff 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 60% 80%, #cfe6fb 50%, transparent 51%),
-    linear-gradient(180deg, #2a6fb0 0%, var(--ink) 18%, var(--deep) 60%, #040d18 100%);
-  color: #dcecfb;
-  padding: clamp(96px, 12vw, 160px) 0 clamp(72px, 10vw, 140px);
-}
-.space h2 {
-  color: #fff;
-}
-.space__head {
-  max-width: 46rem;
-}
-.space__head p {
-  font-size: var(--fs-md);
-}
-.route {
-  list-style: none;
-  margin: 48px 0;
+  margin: 24px 0 0;
   padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 18px 0;
+  gap: 10px;
 }
-.route li {
+.chips li {
+  padding: 8px 14px;
+  border: 1px solid rgba(86, 214, 255, 0.35);
+  background: rgba(86, 214, 255, 0.06);
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: #dff3ff;
+}
+.device {
   position: relative;
-  flex: 1 1 auto;
-  padding-top: 26px;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 0.9rem;
-  color: #fff;
-  min-width: 100px;
+  margin: 0;
+  padding: 10px;
+  background: linear-gradient(145deg, #1b2a44, #0b1426);
+  border-radius: 22px;
+  box-shadow: 0 50px 100px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08) inset, 0 0 60px rgba(86, 214, 255, 0.12);
+  transition: transform 0.25s ease-out;
+  transform-style: preserve-3d;
 }
-.route li::before {
-  content: '';
+.device :deep(img) {
+  border-radius: 14px;
+}
+.device__glare {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 8px;
-  border-top: 2px dashed rgba(86, 214, 255, 0.5);
+  inset: 10px;
+  border-radius: 14px;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--gx, 30%) var(--gy, 20%), rgba(255, 255, 255, 0.16), transparent 45%);
 }
-.route li::after {
-  content: '';
+.device--sm {
+  padding: 7px;
+  border-radius: 16px;
+}
+
+/* Control */
+.control {
+  overflow: hidden;
+  background: #061024;
+}
+.control__bg {
   position: absolute;
-  left: 0;
-  top: 2px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--deep);
-  border: 2px solid var(--cyan);
+  inset: 0;
+  opacity: 0.1;
+  mask-image: radial-gradient(70% 70% at 70% 50%, #000, transparent);
 }
-.route li:last-child::before {
-  display: none;
+.control__bg :deep(img) {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: cover;
+  filter: blur(4px);
 }
-.route li:last-child::after {
-  background: var(--amber);
-  border-color: var(--amber);
+.control__head {
+  position: relative;
+  max-width: 46rem;
 }
-.space__grid {
+.control__grid {
+  position: relative;
+  margin-top: clamp(32px, 4vw, 56px);
   display: grid;
-  gap: 28px;
+  gap: clamp(32px, 5vw, 64px);
 }
-@media (min-width: 900px) {
-  .space__grid {
-    grid-template-columns: 1fr 1fr;
-  }
-  .space__low {
-    margin-top: 80px;
+@media (min-width: 1000px) {
+  .control__grid {
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: start;
   }
 }
-
-/* ── Crossing (stacked shots) ── */
-.stack {
-  position: relative;
+.tryme {
+  margin-bottom: 12px;
+  font: 700 0.8rem var(--font-display);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--amber);
 }
-.stack__back {
-  width: 58%;
-  margin: -18% 0 0 auto;
-  position: relative;
-  z-index: 1;
+.control__rsolead {
+  margin-bottom: 16px;
+  color: #ffd7d2;
+}
+.fail {
+  margin-top: 26px;
+  padding: 18px 20px;
+  border-left: 3px solid #4be36a;
+  background: rgba(75, 227, 106, 0.06);
+}
+.fail h3 {
+  font-size: 1.2rem;
+  color: #fff;
+}
+.fail p {
+  margin-top: 6px;
+  color: #c4d6ea;
 }
 
-/* ── Rivals and news ticker ── */
+/* Hangar */
+.hangar-sec {
+  background:
+    radial-gradient(60% 40% at 30% 20%, rgba(42, 123, 255, 0.14), transparent 70%),
+    linear-gradient(180deg, #061024, #050b1d);
+}
+.prop-head {
+  margin-top: clamp(80px, 10vw, 140px);
+}
+.stand {
+  margin-top: 22px;
+  color: #9fb7d0;
+}
+.stand span {
+  color: var(--amber);
+}
+
+/* Gallery */
+.gallery {
+  background: #050b1d;
+  overflow: hidden;
+}
+.gallery__row {
+  list-style: none;
+  margin: 0;
+  padding: 10px max(max(20px, 4vw), (100vw - var(--wrap)) / 2) 30px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(84vw, 560px);
+  gap: 22px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(86, 214, 255, 0.4) transparent;
+}
+.gallery__row li {
+  scroll-snap-align: start;
+}
+.gallery__cap {
+  margin-top: 14px;
+  font-weight: 600;
+  color: #c4d6ea;
+}
+
+/* Rivals */
 .rivals {
-  background: var(--ink);
+  background: #07112a;
   color: #dcecfb;
   padding-bottom: clamp(64px, 9vw, 110px);
 }
@@ -674,7 +450,7 @@ section h2 + p {
 .ticker {
   display: flex;
   align-items: stretch;
-  background: var(--deep);
+  background: #040a1a;
   border-block: 1px solid var(--line);
   overflow: hidden;
 }
@@ -730,113 +506,164 @@ section h2 + p {
   max-width: 48rem;
   margin-left: max(max(20px, 4vw), (100vw - var(--wrap)) / 2);
 }
-.rivals__body p {
-  font-size: var(--fs-md);
-}
 .rivals__note {
-  margin-top: 16px;
-  font-size: 0.95rem !important;
-  color: #9fb5ca;
+  margin-top: 14px;
+  font-size: 0.92rem;
+  color: #8ea6bf;
 }
 
-/* ── Fair play ── */
-.nowrap {
-  white-space: nowrap;
-}
+/* Fair play */
 .fair {
-  position: relative;
-  background: var(--concrete);
-  padding: clamp(80px, 10vw, 140px) 0 clamp(64px, 8vw, 110px);
-}
-.fair::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 10px;
-  background: repeating-linear-gradient(-45deg, var(--amber) 0 16px, var(--ink) 16px 32px);
+  background: linear-gradient(180deg, #07112a, #050b1d);
 }
 .fair__grid {
   display: grid;
   gap: 40px;
-  align-items: start;
-}
-.fair__list {
-  list-style: none;
-  margin: 28px 0 0;
-  padding: 0;
-  display: grid;
-  gap: 14px;
-  max-width: 40rem;
-}
-.fair__list li {
-  position: relative;
-  padding-left: 36px;
-  font-size: var(--fs-md);
-}
-.fair__list li::before {
-  content: '';
-  position: absolute;
-  left: 2px;
-  top: 0.35em;
-  width: 18px;
-  height: 10px;
-  border-left: 3px solid #1f9d5b;
-  border-bottom: 3px solid #1f9d5b;
-  transform: rotate(-45deg);
-}
-.fair__novi {
-  padding: 28px;
-}
-.fair__novi h3 {
-  color: var(--cyan);
-  margin-bottom: 10px;
+  align-items: center;
 }
 @media (min-width: 900px) {
   .fair__grid {
-    grid-template-columns: 1.4fr 0.8fr;
-    gap: 64px;
+    grid-template-columns: 1.3fr 1fr;
   }
-  .fair__novi {
-    margin-top: 72px;
+}
+.fair__list {
+  list-style: none;
+  margin: 26px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.fair__list li {
+  position: relative;
+  padding-left: 34px;
+  font-size: 1.05rem;
+  color: #dcecfb;
+}
+.fair__list li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #22c55e;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.novi {
+  position: relative;
+  padding: 28px;
+  background: rgba(10, 22, 44, 0.8);
+  border: 1px solid var(--line);
+  clip-path: polygon(22px 0, 100% 0, 100% 100%, 0 100%, 0 22px);
+}
+.novi h3 {
+  color: var(--cyan);
+  font-size: 1.6rem;
+}
+.novi p {
+  margin-top: 8px;
+  color: #c4d6ea;
+}
+.novi__face {
+  width: 74px;
+  height: 52px;
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  align-items: center;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #0c1c38, #11274c);
+  border: 1px solid rgba(86, 214, 255, 0.5);
+  box-shadow: 0 0 24px rgba(86, 214, 255, 0.35);
+}
+.novi__face i {
+  width: 12px;
+  height: 18px;
+  border-radius: 6px;
+  background: var(--cyan);
+  box-shadow: 0 0 12px var(--cyan);
+  animation: novi 4s infinite;
+}
+@keyframes novi {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
   }
 }
 
-/* ── FAQ ── */
+/* FAQ */
 .faqs {
-  background: #e4edf5;
-  padding: clamp(72px, 9vw, 120px) 0;
+  background: #050b1d;
 }
 .faqs h2 {
-  margin-bottom: 32px;
+  margin-bottom: 28px;
 }
 .faqs__more {
-  margin-top: 24px;
-  font-weight: 600;
+  margin-top: 22px;
+}
+.faqs__more a {
+  color: var(--amber);
 }
 
-/* ── Final ── */
+/* Final */
 .final {
-  background:
-    linear-gradient(180deg, rgba(14, 42, 71, 0.9), rgba(8, 26, 46, 0.96)),
-    var(--ink);
-  color: #dcecfb;
-  padding: clamp(80px, 10vw, 140px) 0;
+  position: relative;
+  overflow: hidden;
+  padding: clamp(100px, 14vw, 180px) 0;
+  background: #050b1d;
   text-align: center;
 }
+.final__glow {
+  position: absolute;
+  left: 50%;
+  bottom: -40%;
+  width: 140vw;
+  height: 90%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 122, 26, 0.35), rgba(255, 122, 26, 0.08) 50%, transparent);
+  animation: breathe 6s ease-in-out infinite;
+}
 .final__in {
+  position: relative;
   display: grid;
   justify-items: center;
   gap: 18px;
 }
 .final__icon {
-  border-radius: 22px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  width: 112px;
+  height: 112px;
+  border-radius: 26px;
+  box-shadow: 0 20px 60px rgba(255, 122, 26, 0.35);
+  animation: float 5s ease-in-out infinite;
 }
 .final h2 {
+  font-size: clamp(2.4rem, 1.4rem + 4vw, 5rem);
   color: #fff;
 }
 .final p {
-  margin: 0 0 12px;
+  color: #c4d6ea;
   font-size: var(--fs-md);
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.7;
+    transform: translateX(-50%) scale(1.05);
+  }
+}
+@keyframes float {
+  50% {
+    transform: translateY(-10px);
+  }
 }
 </style>

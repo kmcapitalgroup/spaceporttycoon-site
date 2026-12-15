@@ -56,6 +56,19 @@ The workflow (`.github/workflows/pages.yml`) sets `VITE_BASE=/spaceporttycoon-si
 
 Note: `robots.txt` and `sitemap.xml` are only honoured at a domain root; on the project URL they sit under `/spaceporttycoon-site/`. Submit the sitemap in Google Search Console instead.
 
+## Home page: real-time 3D
+
+The home page renders the game's own 3D models in WebGL (Three.js, loaded on demand, only in the browser):
+the hero shows a looping countdown and liftoff on the L3 launch pad, and the hangar is a turntable of six rockets.
+Everything else is Vue + CSS animation (control-room mini-game, Range Safety decision, propellant flames,
+pinned "Feuille de route" journey). Visitors with *reduced motion* get still frames; without WebGL, the key art.
+
+Models live in `public/media/3d/` and are exported from the game repo (`assets/models/…`), compressed with:
+
+```sh
+npx @gltf-transform/cli optimize in.glb public/media/3d/rockets_cargo.glb --compress meshopt --texture-compress webp --texture-size 1024
+```
+
 ## Content
 
 - **Texts**: `src/i18n/fr.js` and `src/i18n/en.js`. Claims come from the App Store listing of the game (`docs/APP_STORE_LISTING.md`, `fastlane/metadata/*`): do not add features that are not in the game.
